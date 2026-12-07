@@ -1,0 +1,30 @@
+Training: 262,144 games, 4,096 steps, 2.9 minutes on mps. Loss on the 50,000 validation games: 1.4633
+
+On the first 5,000 validation games:
+ step | legal moves | agreement
+    0 |        0.3% |      0.0%
+   16 |        6.1% |      2.1%
+   32 |       13.3% |      4.2%
+   64 |       24.6% |      6.2%
+  128 |       46.9% |     10.9%
+  256 |       56.0% |     14.3%
+  512 |       63.0% |     16.5%
+ 1024 |       73.1% |     19.6%
+ 2048 |       79.0% |     22.3%
+ 4096 |       83.8% |     25.7%
+
+Against stockfish: 0.0 out of 100 (0 wins, 0 draws, 100 losses), 3.6 minutes
+  with white: 0.0 out of 50
+  with black: 0.0 out of 50
+  endings (model's score): checkmate (0.0): 97, judged (0.0): 3
+  plies per game: 73 on average
+  most likely move legal: 79.0% of the model's moves
+  different games: 100
+
+Against random: 81.0 out of 100 (64 wins, 34 draws, 2 losses), 1.1 minutes
+  with white: 39.5 out of 50
+  with black: 41.5 out of 50
+  endings (model's score): checkmate (1.0): 5, judged (0.0): 2, judged (0.5): 2, judged (1.0): 59, repetition (0.5): 31, stalemate (0.5): 1
+  plies per game: 112 on average
+  most likely move legal: 82.8% of the model's moves
+  different games: 100

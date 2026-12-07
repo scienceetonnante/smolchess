@@ -1,0 +1,130 @@
+
+mps: peak 7.5 TFLOP/s for the MFU (measured on a matrix multiplication: 7.5)
+size       parameters  batch   ms/step     tokens/s   memory     MFU
+128 x 4       795,648      1       3.8       66,631  0.04 GB    5.7%
+128 x 4       795,648      2       3.9      131,132  0.08 GB   11.1%
+128 x 4       795,648      4       4.8      214,803  0.09 GB   18.2%
+128 x 4       795,648      8       7.1      287,066  0.16 GB   24.3%
+128 x 4       795,648     16      11.7      351,500  1.17 GB   29.8%
+128 x 4       795,648     32      20.0      408,786  1.15 GB   34.7%
+128 x 4       795,648     64      37.2      440,216  1.19 GB   37.3%
+128 x 4       795,648    128      70.7      463,392  2.20 GB   39.3%
+128 x 4       795,648    256     160.1      409,330  4.36 GB   34.7%
+128 x 4       795,648    512     323.7      404,979  7.10 GB   34.4%
+128 x 4       795,648   1024     643.3      407,487 14.12 GB   34.6%
+96 x 3        338,880    128      37.4      876,371  1.11 GB   34.2%
+128 x 4       795,648    128      70.0      468,402  2.20 GB   39.7%
+160 x 5     1,546,880    128     119.3      274,743  3.29 GB   43.1%
+192 x 6     2,669,568    128     180.9      181,138  4.38 GB   47.3%
+224 x 7     4,231,584    128     273.6      119,758  5.48 GB   48.3%
+256 x 8     6,308,864    128     372.8       87,904  6.60 GB   51.9%
+288 x 9     8,982,720    128     504.6       64,941  7.72 GB   53.7%
+320 x 10   12,312,960    128     661.9       49,506  8.75 GB   55.4%
+352 x 11   16,379,264    128     853.7       38,383 10.97 GB   56.5%
+384 x 12   21,268,992    128    1031.3       31,774 13.17 GB   60.2%
+416 x 13   27,030,432    128    1319.4       24,836 15.40 GB   59.3%
+448 x 14   33,748,736    128    1562.7       20,969 17.54 GB   62.1%
+480 x 15   41,519,040    128   out of memory
+512 x 16   50,374,656    128   out of memory
+544 x 17   60,407,936    128   out of memory
+576 x 18   71,723,520    128   out of memory
+1 copies of 128 x 4 at 128 games: 471,653 tokens/s in total
+2 copies of 128 x 4 at 128 games: 508,541 tokens/s in total
+4 copies of 128 x 4 at 128 games: 501,681 tokens/s in total
+
+NVIDIA H100 80GB HBM3: peak 989.0 TFLOP/s for the MFU (measured on a matrix multiplication: 783.7)
+size       parameters  batch   ms/step     tokens/s   memory     MFU
+128 x 4       795,648      1       4.8       53,695  0.13 GB    0.0%
+128 x 4       795,648      2       4.8      105,575  0.14 GB    0.1%
+128 x 4       795,648      4       4.8      212,340  0.15 GB    0.1%
+128 x 4       795,648      8       4.8      425,873  0.17 GB    0.3%
+128 x 4       795,648     16       5.0      819,083  0.23 GB    0.5%
+128 x 4       795,648     32       5.0    1,647,376  0.32 GB    1.1%
+128 x 4       795,648     64       5.0    3,276,132  0.51 GB    2.1%
+128 x 4       795,648    128       5.1    6,401,471  0.90 GB    4.1%
+128 x 4       795,648    256       7.9    8,257,783  1.69 GB    5.3%
+128 x 4       795,648    512      14.9    8,823,831  3.23 GB    5.7%
+128 x 4       795,648   1024      28.6    9,171,322  6.34 GB    5.9%
+96 x 3        338,880    128       4.0    8,191,152  0.56 GB    2.4%
+128 x 4       795,648    128       5.1    6,471,946  0.86 GB    4.2%
+160 x 5     1,546,880    128       6.7    4,854,694  1.32 GB    5.8%
+192 x 6     2,669,568    128       8.4    3,909,782  1.81 GB    7.7%
+224 x 7     4,231,584    128      12.9    2,542,843  2.42 GB    7.8%
+256 x 8     6,308,864    128      15.6    2,099,395  3.13 GB    9.4%
+288 x 9     8,982,720    128      18.4    1,783,671  3.88 GB   11.2%
+320 x 10   12,312,960    128      26.3    1,246,316  4.82 GB   10.5%
+352 x 11   16,379,264    128      30.2    1,085,585  5.85 GB   12.1%
+384 x 12   21,268,992    128      32.1    1,020,897  6.89 GB   14.6%
+416 x 13   27,030,432    128      42.0      780,009  8.16 GB   14.1%
+448 x 14   33,748,736    128      48.3      678,732  9.45 GB   15.2%
+480 x 15   41,519,040    128      51.5      636,169 10.75 GB   17.4%
+512 x 16   50,374,656    128      60.8      538,815 12.43 GB   17.8%
+544 x 17   60,407,936    128      73.4      446,420 13.95 GB   17.6%
+576 x 18   71,723,520    128      75.4      434,793 15.63 GB   20.3%
+1 copies of 128 x 4 at 128 games: 6,548,978 tokens/s in total
+2 copies of 128 x 4 at 128 games: 6,370,467 tokens/s in total
+4 copies of 128 x 4 at 128 games: 6,370,936 tokens/s in total
+
+NVIDIA L4: peak 121.0 TFLOP/s for the MFU (measured on a matrix multiplication: 76.6)
+size       parameters  batch   ms/step     tokens/s   memory     MFU
+128 x 4       795,648      1       4.5       57,205  0.08 GB    0.3%
+128 x 4       795,648      2       4.5      114,284  0.08 GB    0.6%
+128 x 4       795,648      4       4.5      225,092  0.10 GB    1.2%
+128 x 4       795,648      8       4.6      443,519  0.12 GB    2.3%
+128 x 4       795,648     16       4.6      883,150  0.17 GB    4.6%
+128 x 4       795,648     32       5.1    1,619,827  0.27 GB    8.5%
+128 x 4       795,648     64      10.2    1,614,177  0.46 GB    8.5%
+128 x 4       795,648    128      21.3    1,538,276  0.85 GB    8.1%
+128 x 4       795,648    256      45.9    1,429,213  1.62 GB    7.5%
+128 x 4       795,648    512      96.3    1,360,588  3.18 GB    7.1%
+128 x 4       795,648   1024     195.2    1,343,192  6.28 GB    7.0%
+96 x 3        338,880    128      11.0    2,987,458  0.52 GB    7.2%
+128 x 4       795,648    128      21.5    1,527,085  0.80 GB    8.0%
+160 x 5     1,546,880    128      33.6      976,612  1.25 GB    9.5%
+192 x 6     2,669,568    128      48.7      673,273  1.76 GB   10.9%
+224 x 7     4,231,584    128      73.0      448,658  2.37 GB   11.2%
+256 x 8     6,308,864    128      94.1      348,161  3.04 GB   12.7%
+288 x 9     8,982,720    128     125.4      261,403  3.83 GB   13.4%
+320 x 10   12,312,960    128     176.5      185,690  4.80 GB   12.8%
+352 x 11   16,379,264    128     202.4      161,869  5.69 GB   14.7%
+384 x 12   21,268,992    128     230.8      141,990  6.84 GB   16.6%
+416 x 13   27,030,432    128     306.3      106,987  8.12 GB   15.8%
+448 x 14   33,748,736    128     347.3       94,353  9.45 GB   17.3%
+480 x 15   41,519,040    128     390.8       83,859 10.69 GB   18.8%
+512 x 16   50,374,656    128     467.9       70,035 12.38 GB   19.0%
+544 x 17   60,407,936    128     587.3       55,793 13.94 GB   18.0%
+576 x 18   71,723,520    128     617.3       53,086 15.59 GB   20.3%
+1 copies of 128 x 4 at 128 games: 1,530,724 tokens/s in total
+2 copies of 128 x 4 at 128 games: 1,364,814 tokens/s in total
+4 copies of 128 x 4 at 128 games: 1,359,965 tokens/s in total
+
+The numbers of post 1, with 135.1 real tokens per training game
+
+The base model at 64 games:
+  mps: 1,720 games/s, 1.0 times the Mac, 152 s for the 4,096 steps of the base configuration, memory 18.6 MB per game
+  NVIDIA H100 80GB HBM3: 12,797 games/s, 7.4 times the Mac, 20 s for the 4,096 steps of the base configuration, memory 8.0 MB per game
+  NVIDIA L4: 6,305 games/s, 3.7 times the Mac, 42 s for the 4,096 steps of the base configuration, memory 7.2 MB per game
+
+MFU at 128 games:
+  mps: 40% for the base model, up to 62% (448 x 14); the largest model that fits is 448 x 14, 17.5 GB
+  NVIDIA H100 80GB HBM3: 4% for the base model, up to 20% (576 x 18); the largest model that fits is 576 x 18, 15.6 GB
+  NVIDIA L4: 8% for the base model, up to 20% (576 x 18); the largest model that fits is 576 x 18, 15.6 GB
+
+Per 1M games, at 128 games per step (an L4 costs $0.80 per hour):
+  128 x 4: 0.80M parameters, 6ND = 6.45e+14 FLOPs, and the hardware computes 2.52 times 6ND
+    mps: 9.1 min
+    NVIDIA H100 80GB HBM3: 0.7 min
+    NVIDIA L4: 2.8 min, $0.04
+  352 x 11: 16.38M parameters, 6ND = 1.33e+16 FLOPs, and the hardware computes 2.12 times 6ND
+    mps: 111.2 min
+    NVIDIA H100 80GB HBM3: 3.9 min
+    NVIDIA L4: 26.4 min, $0.35
+  576 x 18: 71.72M parameters, 6ND = 5.81e+16 FLOPs, and the hardware computes 2.04 times 6ND
+    mps: out of memory
+    NVIDIA H100 80GB HBM3: 9.8 min
+    NVIDIA L4: 80.4 min, $1.07
+
+The final run, 1e+17 FLOPs with 352 x 11: 7.53M games
+  mps: 14.0 h
+  NVIDIA H100 80GB HBM3: 0.5 h
+  NVIDIA L4: 3.3 h, $2.65

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.ruff_cache/
+.DS_Store
+data/
+tmp/
+*.log
+*.pt
+experiments/**/checkpoints/
+
+# Notes for coding agents, kept out of the public repo
+CLAUDE.md
+CLAUDE.local.md
+.claude/
