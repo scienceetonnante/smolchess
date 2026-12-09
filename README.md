@@ -25,7 +25,7 @@ dataset/              the script that builds the dataset from the Lichess dumps,
 Every experiment is a folder of `experiments/` with the same content:
 
 - `run.py` trains and evaluates the runs of the experiment. It takes no arguments.
-- `results/` holds one JSON file per run, with its final loss, its values at every step, and the name of the device it ran on. A run whose file exists is skipped, so an experiment can be stopped and started again, on the same machine or another one. The results are committed to git.
+- `results/` holds one JSON file per run, with its final loss, its values at every step (rounded to 4 significant digits), and the name of the device it ran on. A run whose file exists is skipped, so an experiment can be stopped and started again, on the same machine or another one. The results are committed to git.
 - `checkpoints/` holds the final weights of each run (`<run name>.pt`), and the full checkpoints (weights, optimizer and step) of the runs that another run resumes from. It is not committed: the checkpoints are kept in the bucket of the runs.
 - `analysis.py` reads `results/` and writes `figures/`. It never trains or evaluates a model, so it runs anywhere in seconds. It prints the numbers that the post quotes, and writes them to a text file in `figures/`.
 - `figures/` holds the figures, committed to git.

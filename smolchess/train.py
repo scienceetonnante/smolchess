@@ -159,8 +159,7 @@ def train(model, games, learning_rate = LEARNING_RATE, schedule_shape = "cosine"
             print(f"step {step:6} | {(step + 1) * batch_size:10,} games | {time.time() - start:5.0f} s | "
                   f"lr {lr:.1e} | train loss {recent_loss:.3f} (mean since the last line)")
 
-    return {
-        "step": list(range(start_step, num_steps)),
+    values = {
         "learning_rate": learning_rates,
         "train_loss": train_losses.tolist(),
         "grad_norm": grad_norms.tolist(),
@@ -170,6 +169,9 @@ def train(model, games, learning_rate = LEARNING_RATE, schedule_shape = "cosine"
         "hidden_rms": hidden_rms.tolist(),
         "output_rms": output_rms.tolist(),
     }
+    # Rounded to 4 significant digits: enough for any figure, and the saved results take half the space
+    return {"step": list(range(start_step, num_steps)),
+            **{name: [float(f"{x:.4g}") for x in series] for name, series in values.items()}}
 
 
 def validation_loss(model, games, batch_size=500):
