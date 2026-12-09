@@ -16,6 +16,42 @@ learning rate | loss   | stalled | steps clipped | largest gradient norm | minut
 Lowest loss: 1.4352 at 0.00905
 Cliff (the lowest learning rate whose run stalls): 0.01810, 2.8 times the base learning rate
 
+1b, seed 0 with and without clipping: final loss
+0.0128: 1.4486 with clipping, 1.4465 without (largest gradient norm 3.4 with, 2.2 without)
+0.0181: 2.0643 with clipping, 1.5370 without (largest gradient norm 10.8 with, 6.1 without)
+
+1c, 8 seeds: final loss
+learning rate | stalled | mean   | standard deviation | lowest | highest
+      0.00226 | 0 of 8  | 1.5182 |             0.0169 | 1.4827 | 1.5342
+      0.00320 | 0 of 8  | 1.4865 |             0.0165 | 1.4638 | 1.5108
+      0.00453 | 0 of 8  | 1.4825 |             0.0107 | 1.4645 | 1.4994
+      0.00640 | 0 of 8  | 1.4643 |             0.0194 | 1.4303 | 1.4880
+      0.00905 | 0 of 8  | 1.4644 |             0.0163 | 1.4352 | 1.4819
+      0.01280 | 0 of 8  | 1.4708 |             0.0181 | 1.4486 | 1.4996
+      0.01810 | 6 of 8  | 1.8718 |             0.1706 | 1.5845 | 2.0643
+      0.02560 | 8 of 8  | 2.1865 |             0.0842 | 2.0352 | 2.2718
+Standard deviation of one run, pooled over the 6 learning rates where no run stalls: 0.0165 (90% interval 0.0141 to 0.0202)
+Seed effect: F = 3.69, p = 0.0044 (F is about 1 when every run is an independent draw)
+  part shared by the runs of a seed: 0.0092; part of each run: 0.0137
+  the difference of two means of 5 runs, on the same seed: 0.0087; on two seeds: 0.0156
+Floor: 0.0064, 0.009051, 0.0128; its level, the mean of its 24 runs: 1.4665
+
+seed | best run          | parabola           | mean of the floor
+   0 | 1.4352 at 0.00905 | 1.4347 at 0.00956 | 1.4483
+   1 | 1.4819 at 0.00905 | 1.4818 at 0.00877 | 1.4859
+   2 | 1.4528 at 0.00640 | 1.4526 at 0.00657 | 1.4659
+   3 | 1.4531 at 0.00640 | 1.4528 at 0.00616 | 1.4675
+   4 | 1.4563 at 0.01280 | nan at nan | 1.4697
+   5 | 1.4303 at 0.00640 | 1.4298 at 0.00672 | 1.4537
+   6 | 1.4533 at 0.01280 | nan at nan | 1.4636
+   7 | 1.4571 at 0.00905 | 1.4559 at 0.00845 | 1.4774
+best run          : -0.0140 on average against the level of the 8 seeds, standard deviation 0.0155 between seeds
+parabola          : -0.0152 on average against the level of the 8 seeds, standard deviation 0.0184 between seeds
+mean of the floor : +0.0000 on average against the level of the 8 seeds, standard deviation 0.0120 between seeds
+Expected for the mean of 3 independent runs: 0.0096
+Best learning rate by the best run: from 0.00640 to 0.01280 between seeds, a factor 2.00
+Best learning rate by the parabola: from 0.00616 to 0.00956 between seeds, a factor 1.55
+
 Adam's step, at the learning rate 0.0064 with seed 0: the root mean square of the update of a weight, in units of the learning rate of the step
   step    0: 0.998   (root mean square of the weights 0.0197)
   step    1: 0.838   (root mean square of the weights 0.0197)

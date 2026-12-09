@@ -1,13 +1,20 @@
 """
-The figures and numbers of the learning rate sweep, from the results of run.py. For now, part 1a, the sweep with
-seed 0:
-- figures/sweep.png: the final loss on the validation games against the learning rate. The runs that stalled are
-  drawn at the top edge, with their loss;
-- figures/runs.png: the training loss along the run (its mean over 64 steps), at the base learning rate and at the
-  learning rates around the cliff;
-- the numbers below, printed and written to figures/numbers.txt: for each run, its final loss, whether it stalled, how
-  often clipping acted and the duration of its training; the lowest loss and the cliff; and for the section on Adam,
-  how far a weight moves at a step, in units of the learning rate.
+The figures and numbers of the learning rate sweep, from the results of run.py:
+- figures/sweep.png (1a): the final loss on the validation games against the learning rate, with seed 0. The runs
+  that stalled are drawn at the top edge, with their loss;
+- figures/runs.png (1a): the training loss along the run (its mean over 64 steps), at the base learning rate and at
+  the learning rates around the cliff;
+- figures/clipping.png (1b): the training loss with and without clipping, at the learning rates of 1b;
+- figures/seeds.png (1c): the final loss of the 8 seeds against the learning rate, and their mean;
+- the numbers below, printed and written to figures/numbers.txt:
+  - 1a: for each run, its final loss, whether it stalled, how often clipping acted and the duration of its training;
+    the lowest loss and the cliff;
+  - 1b: the final loss with and without clipping;
+  - 1c: at each learning rate, the number of runs that stalled, and the mean and the standard deviation of the others;
+    the standard deviation of one run on the floor, with its 90% interval; the floor; and for each seed, the best
+    learning rate and the level of the floor read in three ways (the best run, the parabola through the best run and
+    its two neighbors, the mean of the floor), against the mean of the 8 seeds;
+  - for the section on Adam, how far a weight moves at a step, in units of the learning rate.
 
 Run with `uv run experiments/02-learning-rate/analysis.py`, after run.py.
 """
@@ -16,9 +23,10 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy import stats
 
 from smolchess.model import Model
-from smolchess.results import load_results
+from smolchess.results import best_learning_rate, load_results
 
 FIGURES = Path(__file__).parent / "figures"
 FIGURES.mkdir(exist_ok=True)
@@ -79,6 +87,115 @@ ax.set(xlabel="step", ylabel=f"training loss (mean over {WINDOW} steps)", ylim=(
 ax.legend(title="learning rate (dashed: stalled)")
 figure.tight_layout()
 figure.savefig(FIGURES / "runs.png", dpi=150)
+
+# 1b, clipping: seed 0 with and without clipping
+no_clipping = sorted([r for r in results if not r["clipping"]], key=lambda r: r["learning_rate"])
+with_clipping = {r["learning_rate"]: r for r in sweep}
+lines.append("\n1b, seed 0 with and without clipping: final loss")
+figure, ax = plt.subplots(figsize=(6, 4))
+for color, r in zip(["C0", "C3"], no_clipping):
+    c = with_clipping[r["learning_rate"]]
+    lines.append(f"{r['learning_rate']:.4f}: {c['validation_loss']:.4f} with clipping, {r['validation_loss']:.4f} "
+                 f"without (largest gradient norm {max(c['steps']['grad_norm']):.1f} with, "
+                 f"{max(r['steps']['grad_norm']):.1f} without)")
+    for run, linestyle, label in [(c, "-", "with clipping"), (r, "--", "without")]:
+        train_loss = np.array(run["steps"]["train_loss"])
+        smoothed = np.convolve(train_loss, np.ones(WINDOW) / WINDOW, mode="valid")
+        ax.plot(np.arange(WINDOW - 1, len(train_loss)), smoothed, color=color, linestyle=linestyle,
+                label=f"{r['learning_rate']:.4f}, {label}")
+ax.set(xlabel="step", ylabel=f"training loss (mean over {WINDOW} steps)", ylim=(1, 4))
+ax.legend()
+figure.tight_layout()
+figure.savefig(FIGURES / "clipping.png", dpi=150)
+
+# 1c, seven more seeds: the table of the final losses, one row per seed and one column per learning rate
+loss_of = {(r["seed"], r["learning_rate"]): r["validation_loss"] for r in results if r["clipping"]}
+seeds = sorted({seed for seed, _ in loss_of})
+rates = np.array(sorted({learning_rate for seed, learning_rate in loss_of if seed == 1}))
+table = np.array([[loss_of[(seed, learning_rate)] for learning_rate in rates] for seed in seeds])
+stalls = table > table.min() + STALL
+fine = ~stalls.any(axis=0)  # the learning rates where no run stalls (at the others, every run ends far above the floor)
+means = table.mean(axis=0)
+
+lines.append(f"\n1c, {len(seeds)} seeds: final loss")
+lines.append("learning rate | stalled | mean   | standard deviation | lowest | highest")
+for learning_rate, column, count in zip(rates, table.T, stalls.sum(axis=0)):
+    lines.append(f"{learning_rate:13.5f} | {count} of {len(seeds)}  | {column.mean():.4f} | {column.std(ddof=1):18.4f} | "
+                 f"{column.min():.4f} | {column.max():.4f}")
+
+# The noise of one run: the standard deviation between seeds, pooled over the learning rates where no run stalls
+deviations = table[:, fine] - means[fine]
+degrees = deviations.size - fine.sum()
+sigma = np.sqrt((deviations ** 2).sum() / degrees)
+low, high = sigma * np.sqrt(degrees / stats.chi2.ppf([0.95, 0.05], degrees))
+lines.append(f"Standard deviation of one run, pooled over the {fine.sum()} learning rates where no run stalls: "
+             f"{sigma:.4f} (90% interval {low:.4f} to {high:.4f})")
+
+# Is there a seed effect, seeds whose runs are better or worse at every learning rate? An analysis of variance with
+# two factors, the seed and the learning rate, on the learning rates where no run stalls
+x = table[:, fine]
+residuals = x - x.mean(axis=1, keepdims=True) - x.mean(axis=0) + x.mean()
+seed_degrees, residual_degrees = len(seeds) - 1, (len(seeds) - 1) * (fine.sum() - 1)
+f_ratio = fine.sum() * x.mean(axis=1).var(ddof=1) / ((residuals ** 2).sum() / residual_degrees)
+lines.append(f"Seed effect: F = {f_ratio:.2f}, p = {stats.f.sf(f_ratio, seed_degrees, residual_degrees):.4f} "
+             f"(F is about 1 when every run is an independent draw)")
+# The noise of one run splits into a part shared by every run of a seed, and a part of its own
+run_sigma = np.sqrt((residuals ** 2).sum() / residual_degrees)
+seed_sigma = np.sqrt(x.mean(axis=1).var(ddof=1) - run_sigma ** 2 / fine.sum())
+lines.append(f"  part shared by the runs of a seed: {seed_sigma:.4f}; part of each run: {run_sigma:.4f}")
+lines.append(f"  the difference of two means of 5 runs, on the same seed: {np.sqrt(2 / 5) * run_sigma:.4f}; "
+             f"on two seeds: {np.sqrt(2 * (seed_sigma ** 2 + run_sigma ** 2 / 5)):.4f}")
+
+# The floor: the learning rates whose mean is within one standard deviation of a run of the lowest mean. The
+# difference of two means of 8 runs has a standard deviation of sigma / 2, so this is within 2 of its standard deviations.
+floor = fine & (means < means[fine].min() + sigma)
+level = table[:, floor].mean()
+lines.append(f"Floor: {', '.join(f'{x:.4g}' for x in rates[floor])}; its level, the mean of its {floor.sum() * len(seeds)} "
+             f"runs: {level:.4f}")
+
+# How to pick the learning rate from one seed: three readings of each seed's sweep, on the learning rates where no
+# run stalls, against the mean of the 8 seeds
+lines.append("\nseed | best run          | parabola           | mean of the floor")
+readings = []
+for seed, row in zip(seeds, table):
+    x, y = rates[fine], row[fine]
+    best = np.argmin(y)
+    if 0 < best < len(y) - 1:
+        parabola_rate, parabola_loss = best_learning_rate(x, y)
+    else:
+        parabola_rate, parabola_loss = np.nan, np.nan  # the best run is at an edge, next to the cliff
+    readings.append([y[best], parabola_loss, row[floor].mean(), x[best], parabola_rate])
+    lines.append(f"{seed:4} | {y[best]:.4f} at {x[best]:.5f} | {parabola_loss:.4f} at {parabola_rate:.5f} | "
+                 f"{row[floor].mean():.4f}")
+readings = np.array(readings)
+for name, column in [("best run", 0), ("parabola", 1), ("mean of the floor", 2)]:
+    errors = readings[:, column] - level
+    lines.append(f"{name:18}: {np.nanmean(errors):+.4f} on average against the level of the 8 seeds, "
+                 f"standard deviation {np.nanstd(errors, ddof=1):.4f} between seeds")
+lines.append(f"Expected for the mean of {floor.sum()} independent runs: {sigma / np.sqrt(floor.sum()):.4f}")
+for name, column in [("best run", 3), ("parabola", 4)]:
+    found = readings[:, column][~np.isnan(readings[:, column])]
+    lines.append(f"Best learning rate by the {name}: from {found.min():.5f} to {found.max():.5f} between seeds, "
+                 f"a factor {found.max() / found.min():.2f}")
+
+top = level + STALL
+figure, ax = plt.subplots(figsize=(6, 4))
+for row in table:
+    ax.plot(rates[fine], row[fine], "o-", color="lightgray", markersize=3, linewidth=0.8)
+ax.plot(rates[fine], means[fine], "o-", color="C0", label=f"mean of the {len(seeds)} seeds")
+ax.plot(np.repeat(rates[~fine], len(seeds)), np.minimum(table[:, ~fine].T.flatten(), top), "^", color="C3",
+        markersize=4, label="far above the floor (range written above)")
+for learning_rate, column in zip(rates[~fine], table[:, ~fine].T):
+    ax.annotate(f"{column.min():.2f}\nto {column.max():.2f}", (learning_rate, top), textcoords="offset points",
+                xytext=(0, 6), ha="center", color="C3", fontsize=8)
+ax.axvline(BASE_LEARNING_RATE, color="gray", linestyle=":", label="base learning rate")
+ax.set_xscale("log")
+ax.set_xticks(rates[::2], [f"{learning_rate:.2g}" for learning_rate in rates[::2]])
+ax.minorticks_off()
+ax.set(xlabel="learning rate", ylabel="final loss (validation)", ylim=(level - 0.06, top + 0.1))
+ax.legend(loc="upper left")
+figure.tight_layout()
+figure.savefig(FIGURES / "seeds.png", dpi=150)
 
 # For the section on Adam: the root mean square of the update of a weight, divided by the learning rate of the step.
 # train() logs the update ratio |ΔW| / |W| over all the matrices, and the root mean square of the weights of the input
