@@ -34,31 +34,33 @@ Standard deviation of one run, pooled over the 6 learning rates where no run sta
 Seed effect: F = 3.69, p = 0.0044 (F is about 1 when every run is an independent draw)
   part shared by the runs of a seed: 0.0092; part of each run: 0.0137
   the difference of two means of 5 runs, on the same seed: 0.0087; on two seeds: 0.0156
-Floor: 0.0064, 0.009051, 0.0128; its level, the mean of its 24 runs: 1.4665
+Floor, read strictly: 0.0064, 0.009051, 0.0128; lowest mean 1.4643
 
-seed | best run          | parabola           | mean of the floor
-   0 | 1.4352 at 0.00905 | 1.4347 at 0.00956 | 1.4483
-   1 | 1.4819 at 0.00905 | 1.4818 at 0.00877 | 1.4859
-   2 | 1.4528 at 0.00640 | 1.4526 at 0.00657 | 1.4659
-   3 | 1.4531 at 0.00640 | 1.4528 at 0.00616 | 1.4675
-   4 | 1.4563 at 0.01280 | nan at nan | 1.4697
-   5 | 1.4303 at 0.00640 | 1.4298 at 0.00672 | 1.4537
-   6 | 1.4533 at 0.01280 | nan at nan | 1.4636
-   7 | 1.4571 at 0.00905 | 1.4559 at 0.00845 | 1.4774
-best run          : -0.0140 on average against the level of the 8 seeds, standard deviation 0.0155 between seeds
-parabola          : -0.0152 on average against the level of the 8 seeds, standard deviation 0.0184 between seeds
-mean of the floor : +0.0000 on average against the level of the 8 seeds, standard deviation 0.0120 between seeds
-Expected for the mean of 3 independent runs: 0.0096
+seed | best run          | parabola           | mean of the 5 learning rates from 0.0032 to 0.0128
+   0 | 1.4352 at 0.00905 | 1.4347 at 0.00956 | 1.4655
+   1 | 1.4819 at 0.00905 | 1.4818 at 0.00877 | 1.4880
+   2 | 1.4528 at 0.00640 | 1.4526 at 0.00657 | 1.4754
+   3 | 1.4531 at 0.00640 | 1.4528 at 0.00616 | 1.4703
+   4 | 1.4563 at 0.01280 | nan at nan | 1.4762
+   5 | 1.4303 at 0.00640 | 1.4298 at 0.00672 | 1.4581
+   6 | 1.4533 at 0.01280 | nan at nan | 1.4677
+   7 | 1.4571 at 0.00905 | 1.4559 at 0.00845 | 1.4885
+best run     : -0.0118 on average against the lowest mean of the 8 seeds, standard deviation 0.0155 between seeds
+parabola     : -0.0130 on average against the lowest mean of the 8 seeds, standard deviation 0.0184 between seeds
+mean of the 5: -0.0000 on average against the mean of the 8 seeds on the same 5, standard deviation 0.0106 between seeds
+The best run of a seed against the mean of the 8 seeds at the same learning rate: -0.0135 on average
+Expected for the mean of 5 runs of one seed: 0.0074 if every run were an independent draw, 0.0111 with the seed effect
+Parabola undefined (best run next to the cliff) for 2 seeds of 8
 Best learning rate by the best run: from 0.00640 to 0.01280 between seeds, a factor 2.00
 Best learning rate by the parabola: from 0.00616 to 0.00956 between seeds, a factor 1.55
 
 Adam's step, at the learning rate 0.0064 with seed 0: the root mean square of the update of a weight, in units of the learning rate of the step
-  step    0: 0.998   (root mean square of the weights 0.0197)
-  step    1: 0.838   (root mean square of the weights 0.0197)
-  step   10: 0.429   (root mean square of the weights 0.0198)
-  step   99: 0.169   (root mean square of the weights 0.0350)
-  step  500: 0.188   (root mean square of the weights 0.0834)
-  step 1000: 0.189   (root mean square of the weights 0.1075)
-  step 2000: 0.197   (root mean square of the weights 0.1181)
-  step 3000: 0.212   (root mean square of the weights 0.1120)
-  step 4000: 0.233   (root mean square of the weights 0.1091)
+  step    0: 0.998   (root mean square of the weights 0.0197, relative change of the matrices 0.32%)
+  step    1: 0.838   (root mean square of the weights 0.0197, relative change of the matrices 0.54%)
+  step   10: 0.429   (root mean square of the weights 0.0198, relative change of the matrices 1.52%)
+  step   99: 0.169   (root mean square of the weights 0.0350, relative change of the matrices 3.09%)
+  step  500: 0.188   (root mean square of the weights 0.0834, relative change of the matrices 1.41%)
+  step 1000: 0.189   (root mean square of the weights 0.1075, relative change of the matrices 0.99%)
+  step 2000: 0.197   (root mean square of the weights 0.1181, relative change of the matrices 0.58%)
+  step 3000: 0.212   (root mean square of the weights 0.1120, relative change of the matrices 0.21%)
+  step 4000: 0.233   (root mean square of the weights 0.1091, relative change of the matrices 0.00%)

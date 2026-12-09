@@ -150,16 +150,20 @@ lines.append(f"  part shared by the runs of a seed: {seed_sigma:.4f}; part of ea
 lines.append(f"  the difference of two means of 5 runs, on the same seed: {np.sqrt(2 / 5) * run_sigma:.4f}; "
              f"on two seeds: {np.sqrt(2 * (seed_sigma ** 2 + run_sigma ** 2 / 5)):.4f}")
 
-# The floor: the learning rates whose mean is within one standard deviation of a run of the lowest mean. The
-# difference of two means of 8 runs has a standard deviation of sigma / 2, so this is within 2 of its standard deviations.
-floor = fine & (means < means[fine].min() + sigma)
-level = table[:, floor].mean()
-lines.append(f"Floor: {', '.join(f'{x:.4g}' for x in rates[floor])}; its level, the mean of its {floor.sum() * len(seeds)} "
-             f"runs: {level:.4f}")
+# The floor, read strictly: the learning rates whose mean is within one standard deviation of a run of the lowest mean.
+# The difference of two means of 8 runs has a standard deviation of sigma / 2, so this is within 2 of its standard
+# deviations.
+level = means[fine].min()
+floor = fine & (means < level + sigma)
+lines.append(f"Floor, read strictly: {', '.join(f'{x:.4g}' for x in rates[floor])}; lowest mean {level:.4f}")
 
-# How to pick the learning rate from one seed: three readings of each seed's sweep, on the learning rates where no
-# run stalls, against the mean of the 8 seeds
-lines.append("\nseed | best run          | parabola           | mean of the floor")
+# How to read a sweep with one seed: the best run, the parabola through the best run and its two neighbors (both on the
+# learning rates where no run stalls), and the mean of the 5 learning rates from 0.0032 to 0.0128, how the later posts
+# measure an option (decided on 2026-12-09)
+method = (rates > 0.003) & (rates < 0.013)
+method_level = table[:, method].mean()
+lines.append(f"\nseed | best run          | parabola           | mean of the {method.sum()} learning rates from "
+             f"{rates[method][0]:.4f} to {rates[method][-1]:.4f}")
 readings = []
 for seed, row in zip(seeds, table):
     x, y = rates[fine], row[fine]
@@ -168,15 +172,21 @@ for seed, row in zip(seeds, table):
         parabola_rate, parabola_loss = best_learning_rate(x, y)
     else:
         parabola_rate, parabola_loss = np.nan, np.nan  # the best run is at an edge, next to the cliff
-    readings.append([y[best], parabola_loss, row[floor].mean(), x[best], parabola_rate])
+    readings.append([y[best], parabola_loss, row[method].mean(), x[best], parabola_rate, y[best] - means[fine][best]])
     lines.append(f"{seed:4} | {y[best]:.4f} at {x[best]:.5f} | {parabola_loss:.4f} at {parabola_rate:.5f} | "
-                 f"{row[floor].mean():.4f}")
+                 f"{row[method].mean():.4f}")
 readings = np.array(readings)
-for name, column in [("best run", 0), ("parabola", 1), ("mean of the floor", 2)]:
-    errors = readings[:, column] - level
-    lines.append(f"{name:18}: {np.nanmean(errors):+.4f} on average against the level of the 8 seeds, "
+for name, column, target, target_name in [("best run", 0, level, "the lowest mean of the 8 seeds"),
+                                          ("parabola", 1, level, "the lowest mean of the 8 seeds"),
+                                          ("mean of the 5", 2, method_level, "the mean of the 8 seeds on the same 5")]:
+    errors = readings[:, column] - target
+    lines.append(f"{name:13}: {np.nanmean(errors):+.4f} on average against {target_name}, "
                  f"standard deviation {np.nanstd(errors, ddof=1):.4f} between seeds")
-lines.append(f"Expected for the mean of {floor.sum()} independent runs: {sigma / np.sqrt(floor.sum()):.4f}")
+lines.append(f"The best run of a seed against the mean of the 8 seeds at the same learning rate: "
+             f"{readings[:, 5].mean():+.4f} on average")
+lines.append(f"Expected for the mean of {method.sum()} runs of one seed: {sigma / np.sqrt(method.sum()):.4f} if every run "
+             f"were an independent draw, {np.sqrt(seed_sigma ** 2 + run_sigma ** 2 / method.sum()):.4f} with the seed effect")
+lines.append(f"Parabola undefined (best run next to the cliff) for {np.isnan(readings[:, 4]).sum()} seeds of {len(seeds)}")
 for name, column in [("best run", 3), ("parabola", 4)]:
     found = readings[:, column][~np.isnan(readings[:, column])]
     lines.append(f"Best learning rate by the {name}: from {found.min():.5f} to {found.max():.5f} between seeds, "
@@ -216,7 +226,8 @@ lines.append(f"\nAdam's step, at the learning rate {base['learning_rate']:.4f} w
              f"update of a weight, in units of the learning rate of the step")
 for step in [0, 1, 10, 99, 500, 1000, 2000, 3000, 4000]:
     step_size = steps["update_ratio"][step] * weights_rms[step] / steps["learning_rate"][step]
-    lines.append(f"  step {step:4}: {step_size:.3f}   (root mean square of the weights {weights_rms[step]:.4f})")
+    lines.append(f"  step {step:4}: {step_size:.3f}   (root mean square of the weights {weights_rms[step]:.4f}, relative "
+                 f"change of the matrices {steps['update_ratio'][step]:.2%})")
 
 print("\n".join(lines))
 (FIGURES / "numbers.txt").write_text("\n".join(lines) + "\n")
