@@ -1,0 +1,28 @@
+1a, the sweep with seed 0: final loss on the 50,000 validation games
+learning rate | loss   | stalled | steps clipped | largest gradient norm | minutes | device
+      0.00080 | 1.6485 |         |        88.8% |                  4.01 |    1.19 | NVIDIA L4
+      0.00113 | 1.5737 |         |        85.3% |                  2.57 |    0.73 | NVIDIA L4
+      0.00160 | 1.5315 |         |        31.4% |                  1.53 |    0.74 | NVIDIA L4
+      0.00226 | 1.5342 |         |         1.0% |                  2.11 |    0.75 | NVIDIA L4
+      0.00320 | 1.4980 |         |         0.5% |                  2.94 |    0.75 | NVIDIA L4
+      0.00453 | 1.4847 |         |         0.3% |                  2.37 |    0.77 | NVIDIA L4
+      0.00640 | 1.4611 |         |         0.3% |                  3.92 |    0.77 | NVIDIA L4
+      0.00905 | 1.4352 |         |         0.2% |                  4.07 |    0.73 | NVIDIA L4
+      0.01280 | 1.4486 |         |         0.3% |                  3.43 |    0.74 | NVIDIA L4
+      0.01810 | 2.0643 | yes     |         3.6% |                 10.84 |    0.76 | NVIDIA L4
+      0.02560 | 2.1482 | yes     |         4.7% |                 48.64 |    0.78 | NVIDIA L4
+      0.03620 | 2.1854 | yes     |         2.5% |                 11.33 |    0.76 | NVIDIA L4
+      0.05120 | 2.5711 | yes     |        14.7% |                 48.42 |    0.76 | NVIDIA L4
+Lowest loss: 1.4352 at 0.00905
+Cliff (the lowest learning rate whose run stalls): 0.01810, 2.8 times the base learning rate
+
+Adam's step, at the learning rate 0.0064 with seed 0: the root mean square of the update of a weight, in units of the learning rate of the step
+  step    0: 0.998   (root mean square of the weights 0.0197)
+  step    1: 0.838   (root mean square of the weights 0.0197)
+  step   10: 0.429   (root mean square of the weights 0.0198)
+  step   99: 0.169   (root mean square of the weights 0.0350)
+  step  500: 0.188   (root mean square of the weights 0.0834)
+  step 1000: 0.189   (root mean square of the weights 0.1075)
+  step 2000: 0.197   (root mean square of the weights 0.1181)
+  step 3000: 0.212   (root mean square of the weights 0.1120)
+  step 4000: 0.233   (root mean square of the weights 0.1091)
