@@ -39,8 +39,9 @@ NUM_GAMES = 262_144  # the base length: 2^18 games, so 4,096 steps of 64 games
 # The grid of learning rates of the series, 1e-4 × 2^(k/2): 0.0008, 0.00113, 0.0016, ..., 0.0362, 0.0512
 GRID = [1e-4 * 2 ** (k / 2) for k in range(6, 19)]
 
-NO_CLIPPING = []      # 1b: chosen from the result of 1a
-SEED_SWEEP = []       # 1c: chosen from the result of 1a
+# Chosen from the result of 1a, where the lowest loss is at 0.00905 and the runs stall from 0.0181 up
+NO_CLIPPING = GRID[8:10]   # 1b: 0.0128, the last run that does not stall, and 0.0181, the cliff
+SEED_SWEEP = GRID[3:11]    # 1c: 0.00226 to 0.0256, the floor, the cliff, and one learning rate above it
 OTHER_SEEDS = range(1, 8)
 
 games = load_games("train", num_games=NUM_GAMES)
