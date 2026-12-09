@@ -31,7 +31,11 @@ from smolchess.results import best_learning_rate, load_results
 FIGURES = Path(__file__).parent / "figures"
 FIGURES.mkdir(exist_ok=True)
 BASE_LEARNING_RATE = 0.0064
-STALL = 0.3  # a run has stalled when it ends more than 0.3 above the lowest loss (stalled runs end near 2 or above)
+# A run has stalled when it ends more than 0.1 above the lowest loss (in 1c, the lowest mean), at a learning rate above
+# that of the lowest loss. A stalled run may recover in part before the end: at 0.0181, the runs end from 1.58 to 2.06,
+# while the runs of the floor stay within 0.05 of its lowest mean. Below the floor, the runs learn slowly; they do not stall.
+STALL = 0.1
+TOP = 0.3    # the top edge of the figures, above the lowest loss
 WINDOW = 64  # the training loss is shown as its mean over 64 steps
 
 results = load_results(Path(__file__).parent / "results")
@@ -39,7 +43,7 @@ sweep = sorted([r for r in results if r["seed"] == 0 and r["clipping"]], key=lam
 learning_rates = np.array([r["learning_rate"] for r in sweep])
 losses = np.array([r["validation_loss"] for r in sweep])
 lowest = losses.min()
-stalled = losses > lowest + STALL
+stalled = (losses > lowest + STALL) & (learning_rates > learning_rates[np.argmin(losses)])
 lines = []
 
 # The sweep with seed 0
@@ -58,7 +62,7 @@ if cliff is not None:
 else:
     lines.append("No run stalls")
 
-top = lowest + STALL
+top = lowest + TOP
 figure, ax = plt.subplots(figsize=(6, 4))
 ax.plot(learning_rates[~stalled], losses[~stalled], "o-", color="C0")
 ax.plot(learning_rates[stalled], np.full(stalled.sum(), top), "^", color="C3", label="stalled (loss written above)")
@@ -113,9 +117,9 @@ loss_of = {(r["seed"], r["learning_rate"]): r["validation_loss"] for r in result
 seeds = sorted({seed for seed, _ in loss_of})
 rates = np.array(sorted({learning_rate for seed, learning_rate in loss_of if seed == 1}))
 table = np.array([[loss_of[(seed, learning_rate)] for learning_rate in rates] for seed in seeds])
-stalls = table > table.min() + STALL
-fine = ~stalls.any(axis=0)  # the learning rates where no run stalls (at the others, every run ends far above the floor)
 means = table.mean(axis=0)
+stalls = (table > means.min() + STALL) & (rates > rates[np.argmin(means)])
+fine = ~stalls.any(axis=0)  # the learning rates where no run stalls
 
 lines.append(f"\n1c, {len(seeds)} seeds: final loss")
 lines.append("learning rate | stalled | mean   | standard deviation | lowest | highest")
@@ -178,7 +182,7 @@ for name, column in [("best run", 3), ("parabola", 4)]:
     lines.append(f"Best learning rate by the {name}: from {found.min():.5f} to {found.max():.5f} between seeds, "
                  f"a factor {found.max() / found.min():.2f}")
 
-top = level + STALL
+top = level + TOP
 figure, ax = plt.subplots(figsize=(6, 4))
 for row in table:
     ax.plot(rates[fine], row[fine], "o-", color="lightgray", markersize=3, linewidth=0.8)

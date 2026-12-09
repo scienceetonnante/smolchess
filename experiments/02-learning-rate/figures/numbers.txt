@@ -28,7 +28,7 @@ learning rate | stalled | mean   | standard deviation | lowest | highest
       0.00640 | 0 of 8  | 1.4643 |             0.0194 | 1.4303 | 1.4880
       0.00905 | 0 of 8  | 1.4644 |             0.0163 | 1.4352 | 1.4819
       0.01280 | 0 of 8  | 1.4708 |             0.0181 | 1.4486 | 1.4996
-      0.01810 | 6 of 8  | 1.8718 |             0.1706 | 1.5845 | 2.0643
+      0.01810 | 8 of 8  | 1.8718 |             0.1706 | 1.5845 | 2.0643
       0.02560 | 8 of 8  | 2.1865 |             0.0842 | 2.0352 | 2.2718
 Standard deviation of one run, pooled over the 6 learning rates where no run stalls: 0.0165 (90% interval 0.0141 to 0.0202)
 Seed effect: F = 3.69, p = 0.0044 (F is about 1 when every run is an independent draw)
