@@ -1,0 +1,1 @@
+{"name": "cosine-2097152-lr-0.0064-stopped-at-1048576", "schedule": "cosine stopped early", "seed": 0, "learning_rate": 0.0064, "num_games": 1048576, "validation_loss": 1.4101955890655518, "device": "NVIDIA L4"}

@@ -31,3 +31,27 @@ Level: 1.4491, the mean of the 5 learning rates from 0.00320 to 0.01280, whose m
 WSD against the cosine: -0.0164 (standard deviation of the difference, on the same seed: 0.009)
 Average learning rate of cosine at the middle of its floor: 0.00640 × 0.500 = 0.00320
 Average learning rate of wsd at the middle of its floor: 0.00640 × 0.888 = 0.00568
+
+Part 2, final loss against the length, at 0.0064 for both schedules, seed 0
+games     | WSD    | cosine | cosine stopped early | WSD - cosine | stopped - cosine
+  131,072 | 1.5678 | 1.6021 |               1.7189 |      -0.0344 | +0.1168
+  262,144 | 1.4327 | 1.4611 |               1.6075 |      -0.0284 | +0.1464
+  524,288 | 1.3829 | 1.3595 |               1.5005 |      +0.0234 | +0.1410
+1,048,576 | 1.2869 | 1.3022 |               1.4102 |      -0.0153 | +0.1080
+2,097,152 | 1.2276 | 1.2288 |                  nan |      -0.0011 | +nan
+WSD - cosine, mean over the 5 lengths: -0.0112
+Games trained: WSD 2,490,366 (one run and its decays), cosine 4,063,232 (one run per length)
+
+Part 3, 262,144 games at 0.0064, 8 seeds
+seed | WSD    | cosine | WSD - cosine
+   0 | 1.4327 | 1.4611 | -0.0284
+   1 | 1.4669 | 1.4868 | -0.0199
+   2 | 1.3962 | 1.4528 | -0.0566
+   3 | 1.4624 | 1.4531 | +0.0093
+   4 | 1.4624 | 1.4880 | -0.0256
+   5 | 1.4223 | 1.4303 | -0.0081
+   6 | 1.4542 | 1.4669 | -0.0127
+   7 | 1.4453 | 1.4754 | -0.0301
+Means: WSD 1.4428, cosine 1.4643; WSD - cosine -0.0215, standard error 0.0068 (paired t-test p = 0.0157)
+Standard deviation of one run: WSD 0.0245 (90% interval 0.0173 to 0.0440), cosine 0.0194; ratio of the variances 1.60, p = 0.552
+Correlation of the two schedules across seeds (the part of the noise that the seed carries): +0.64
