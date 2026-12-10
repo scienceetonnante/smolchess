@@ -37,7 +37,7 @@ results = load_results(Path(__file__).parent / "results")
 sweeps = {
     "cosine": {r["learning_rate"]: r["validation_loss"] for r in load_results(SWEEP) if r["seed"] == 0 and r["clipping"]},
     "wsd": {r["learning_rate"]: r["validation_loss"] for r in results
-            if r["schedule"] == "wsd" and r["num_games"] == BASE_GAMES},
+            if r["schedule"] == "wsd" and r["num_games"] == BASE_GAMES and r["seed"] == 0},
 }
 
 lines = []
