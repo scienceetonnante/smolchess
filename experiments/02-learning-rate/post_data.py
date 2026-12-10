@@ -5,9 +5,8 @@ post copies:
   (../01-first-model, the base configuration, seed 0), the learning rate, the root mean square of the change of the
   weights of the matrices at one step, and the root mean square of these weights, every 8 steps;
 - "sweep", for the figure "A sweep with one seed" (1a): the final loss of the 13 runs of seed 0;
-- "runs", for the figure "Above the cliff" (1a and 1b): the training loss along the run of seed 0 at 0.0064 and 0.0128
-  (on the floor) and at 0.0181 and 0.0256 (above it), with clipping, and at 0.0128 and 0.0181 without clipping. The
-  training loss is its mean over the 65 steps centered on each step (fewer at the start, where the window stays
+- "runs", for the figure "Above the cliff" (1a): the training loss along the run of seed 0 at 0.0064 and 0.0128 (on the
+  floor) and at 0.0181 and 0.0256 (above it). The training loss is its mean over the 65 steps centered on each step (fewer at the start, where the window stays
   centered), every 8 steps;
 - "seeds", for the figure "Eight seeds" (1c): the final loss of the 8 seeds at the 8 learning rates of 1c, and their mean.
 The figures draw every run at its own loss, the stalled ones too. It also prints the numbers of the text that come from
@@ -31,7 +30,6 @@ BASE_LEARNING_RATE = 0.0064
 HALF_WINDOW = 32  # the mean of the training loss is over the 32 steps before and the 32 steps after
 EVERY = 8         # the training loss is written every 8 steps
 CURVES = [0.0064, 0.0128, 0.0181, 0.0256]  # the learning rates of the figure "Above the cliff", as named in the results
-NO_CLIPPING = [0.0128, 0.0181]
 
 results = {r["name"]: r for r in load_results(Path(__file__).parent / "results")}
 
@@ -68,13 +66,9 @@ sweep = sorted([r for r in results.values() if r["seed"] == 0 and r["clipping"]]
 # Above the cliff
 curves = []
 for learning_rate in CURVES:
-    for clipping in [True, False]:
-        if not clipping and learning_rate not in NO_CLIPPING:
-            continue
-        r = results[f"seed-0-lr-{learning_rate}" + ("" if clipping else "-no-clipping")]
-        steps, means = smoothed(r["steps"]["train_loss"])
-        curves.append({"learning_rate": r["learning_rate"], "clipping": clipping, "validation_loss": r["validation_loss"],
-                       "loss": means})
+    r = results[f"seed-0-lr-{learning_rate}"]
+    steps, means = smoothed(r["steps"]["train_loss"])
+    curves.append({"learning_rate": r["learning_rate"], "validation_loss": r["validation_loss"], "loss": means})
 
 # Eight seeds
 seeds = sorted({r["seed"] for r in results.values()})
@@ -106,6 +100,5 @@ print(f"  after the warmup, a weight moves by {min(after_warmup):.2f} to {max(af
 print("Above the cliff: the training loss (mean over 65 steps) at a few steps, seed 0")
 for curve in curves:
     values = ", ".join(f"step {step}: {curve['loss'][steps.index(step)]:.2f}" for step in [104, 296, 496, 1000, 1504, 2000])
-    print(f"  {curve['learning_rate']:.4f} {'with' if curve['clipping'] else 'without'} clipping: {values}, "
-          f"validation {curve['validation_loss']:.3f}")
+    print(f"  {curve['learning_rate']:.4f}: {values}, validation {curve['validation_loss']:.3f}")
 print(f"Written: {FIGURES / 'learning-rate.json'}")
