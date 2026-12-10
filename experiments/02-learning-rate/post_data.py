@@ -1,6 +1,9 @@
 """
 The data of the interactive figures of the learning rate sweep (post 2), written to figures/learning-rate.json, which the
 post copies:
+- "step_size", for the figure "How far a weight moves" (section 1): along the run of post 1's first model
+  (../01-first-model, the base configuration, seed 0), the learning rate, the root mean square of the change of the
+  weights of the matrices at one step, and the root mean square of these weights, every 8 steps;
 - "sweep", for the figure "A sweep with one seed" (1a): the final loss of the 13 runs of seed 0;
 - "runs", for the figure "Above the cliff" (1a and 1b): the training loss along the run of seed 0 at 0.0064 and 0.0128
   (on the floor) and at 0.0181 and 0.0256 (above it), with clipping, and at 0.0128 and 0.0181 without clipping. The
@@ -14,10 +17,12 @@ Run with `uv run experiments/02-learning-rate/post_data.py`, after run.py.
 """
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
 
+from smolchess.model import Model
 from smolchess.results import load_results
 
 FIGURES = Path(__file__).parent / "figures"
@@ -43,6 +48,20 @@ def smoothed(losses):
     return steps, means
 
 
+# How far a weight moves, in post 1's first model. train() logs at every step the relative change of the matrices,
+# |after - before| / |after|, and the root mean square of the weights of the embedding, of the hidden matrices and of
+# the output layer. The root mean square of all the matrices weighs each group by its number of weights.
+first_model = json.loads((Path(__file__).parent.parent / "01-first-model" / "results" / "training.json").read_text())
+logged = first_model["steps"]
+model = Model()
+counts = [model.embedding.weight.numel(),
+          sum(p.numel() for p in model.layers.parameters() if p.dim() == 2),
+          model.unembedding.weight.numel()]
+size = [math.sqrt((counts[0] * e ** 2 + counts[1] * h ** 2 + counts[2] * o ** 2) / sum(counts))
+        for e, h, o in zip(logged["embedding_rms"], logged["hidden_rms"], logged["output_rms"])]
+move = [ratio * s for ratio, s in zip(logged["update_ratio"], size)]  # the root mean square of the change at one step
+every_8 = range(0, len(size), EVERY)
+
 # A sweep with one seed
 sweep = sorted([r for r in results.values() if r["seed"] == 0 and r["clipping"]], key=lambda r: r["learning_rate"])
 
@@ -65,6 +84,10 @@ table = [[round(results[f"seed-{seed}-lr-{learning_rate:.3g}"]["validation_loss"
 
 (FIGURES / "learning-rate.json").write_text(json.dumps({
     "base_learning_rate": BASE_LEARNING_RATE,
+    "step_size": {"steps": list(every_8), "warmup_steps": 100,
+                  "learning_rate": [logged["learning_rate"][i] for i in every_8],
+                  "move": [float(f"{move[i]:.4g}") for i in every_8],
+                  "size": [float(f"{size[i]:.4g}") for i in every_8]},
     "sweep": {"learning_rates": [r["learning_rate"] for r in sweep],
               "losses": [round(r["validation_loss"], 4) for r in sweep]},
     "runs": {"steps": steps, "half_window": HALF_WINDOW, "warmup_steps": 100, "curves": curves},
@@ -72,6 +95,14 @@ table = [[round(results[f"seed-{seed}-lr-{learning_rate:.3g}"]["validation_loss"
               "means": [round(float(m), 4) for m in np.mean(table, axis=0)]},
 }))
 
+print("How far a weight moves, in post 1's first model (root mean square over the matrices)")
+for i in [0, 1, 10, 99, 500, 1000, 2000, 3000, 4000, len(size) - 1]:
+    lr = logged["learning_rate"][i]
+    print(f"  step {i:4}: learning rate {lr:.2e}, move {move[i]:.2e} ({move[i] / lr if lr else 0:.2f} of the learning "
+          f"rate), weights {size[i]:.3f}, relative change {logged['update_ratio'][i]:.2%}")
+after_warmup = [move[i] / logged["learning_rate"][i] for i in range(100, 4000)]
+print(f"  after the warmup, a weight moves by {min(after_warmup):.2f} to {max(after_warmup):.2f} of the learning rate; "
+      f"the weights are largest at step {size.index(max(size))} ({max(size):.3f})")
 print("Above the cliff: the training loss (mean over 65 steps) at a few steps, seed 0")
 for curve in curves:
     values = ", ".join(f"step {step}: {curve['loss'][steps.index(step)]:.2f}" for step in [104, 296, 496, 1000, 1504, 2000])
