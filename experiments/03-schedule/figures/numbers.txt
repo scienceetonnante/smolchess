@@ -1,0 +1,33 @@
+
+cosine at 262,144 games, seed 0
+  0.00080 | 1.6485
+  0.00113 | 1.5737
+  0.00160 | 1.5315
+  0.00226 | 1.5342
+  0.00320 | 1.4980
+  0.00453 | 1.4847
+  0.00640 | 1.4611
+  0.00905 | 1.4352
+  0.01280 | 1.4486
+  0.01810 | 2.0643 | stalls
+  0.02560 | 2.1482 | stalls
+  0.03620 | 2.1854 | stalls
+  0.05120 | 2.5711 | stalls
+Lowest run: 1.4352 at 0.00905; cliff (the lowest learning rate where the run stalls): 0.0181
+Level: 1.4655, the mean of the 5 learning rates from 0.00320 to 0.01280, whose middle is 0.00640
+
+wsd at 262,144 games, seed 0
+  0.00160 | 1.4464
+  0.00226 | 1.4877
+  0.00320 | 1.4640
+  0.00453 | 1.4538
+  0.00640 | 1.4327
+  0.00905 | 1.4676
+  0.01280 | 1.4274
+  0.01810 | 2.2087 | stalls
+Lowest run: 1.4274 at 0.01280; cliff (the lowest learning rate where the run stalls): 0.0181
+Level: 1.4491, the mean of the 5 learning rates from 0.00320 to 0.01280, whose middle is 0.00640
+
+WSD against the cosine: -0.0164 (standard deviation of the difference, on the same seed: 0.009)
+Average learning rate of cosine at the middle of its floor: 0.00640 × 0.500 = 0.00320
+Average learning rate of wsd at the middle of its floor: 0.00640 × 0.888 = 0.00568
