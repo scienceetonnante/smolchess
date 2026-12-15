@@ -6,8 +6,11 @@ The data of the figures of the schedule (post 3), written to figures/schedule.js
   stopped early (part 2);
 - runs: the learning rate and the training loss along the cosine and the WSD run of 2,097,152 games, and along the
   decays of WSD at the shorter lengths (part 2; for 262,144 games, the decay of the run of part 1, which is the same run
-  as a branch). The training loss is its mean over the last 64 steps, every 32 steps. For a decay, the mean includes
-  the steps of the longest run before the decay starts, which are the same steps.
+  as a branch), and along the cosines planned for the shorter lengths (for 262,144 games, the run of the learning rate
+  sweep). The training loss is its mean over the last 64 steps, every 32 steps. For a decay, the mean includes the steps
+  of the longest run before the decay starts, which are the same steps;
+- seeds: the final loss of the cosine and WSD at 262,144 games and 0.0064, for seeds 0 to 7 (part 3; the cosine runs
+  are those of the learning rate sweep).
 
 Run with `uv run experiments/03-schedule/post_data.py`, after run.py.
 """
@@ -30,8 +33,9 @@ WINDOW = 64  # the training loss is shown as its mean over the last 64 steps...
 EVERY = 32   # ...every 32 steps
 
 results = load_results(Path(__file__).parent / "results")
-cosine_sweep = [r for r in load_results(SWEEP) if r["seed"] == 0 and r["clipping"]]
 at_base = lambda r: abs(r["learning_rate"] - BASE_LEARNING_RATE) < 1e-9
+sweep_runs = [r for r in load_results(SWEEP) if r["clipping"]]
+cosine_sweep = [r for r in sweep_runs if r["seed"] == 0]
 
 # The sweep at 262,144 games
 cosine = {r["learning_rate"]: r["validation_loss"] for r in cosine_sweep}
@@ -79,11 +83,24 @@ for length in LENGTHS[:-1]:
         train_losses = parent["train_loss"][:start] + branch["steps"]["train_loss"]
         learning_rates = parent["learning_rate"][:start] + branch["steps"]["learning_rate"]
     runs["decays"].append({"length": length, **curve(steps, train_losses, learning_rates, start - 1)})
+runs["cosines"] = []
+for length in LENGTHS[:-1]:
+    planned = run_of.get(("cosine", length)) or next(r for r in cosine_sweep if at_base(r))  # 262,144: post 2
+    runs["cosines"].append({"length": length, **curve(planned["steps"]["step"], planned["steps"]["train_loss"],
+                                                      planned["steps"]["learning_rate"], 0)})
 
-data = {"base_learning_rate": BASE_LEARNING_RATE, "sweep": sweep, "lengths": lengths, "runs": runs}
+# The eight seeds at 262,144 games and 0.0064
+cosine_of = {r["seed"]: r["validation_loss"] for r in sweep_runs if at_base(r)}
+wsd_of = {r["seed"]: r["validation_loss"] for r in results
+          if r["schedule"] == "wsd" and r["num_games"] == BASE_GAMES and at_base(r)}
+seeds = sorted(wsd_of)
+seeds = {"seeds": seeds, "cosine": [round(cosine_of[s], 4) for s in seeds], "wsd": [round(wsd_of[s], 4) for s in seeds]}
+
+data = {"base_learning_rate": BASE_LEARNING_RATE, "sweep": sweep, "lengths": lengths, "runs": runs, "seeds": seeds}
 (FIGURES / "schedule.json").write_text(json.dumps(data))
 print("Sweep at 262,144 games:", ", ".join(f"{lr:.4g}: {c} / {w}" for lr, c, w in zip(rates, sweep["cosine"], sweep["wsd"])))
 print("Lengths:", json.dumps(lengths))
-print("Points along the runs:", {k: len(v["games"]) for k, v in runs.items() if k != "decays"},
-      [len(d["games"]) for d in runs["decays"]])
+print("Points along the runs:", {k: len(v["games"]) for k, v in runs.items() if k in ["cosine", "wsd"]},
+      [len(d["games"]) for d in runs["decays"]], [len(c["games"]) for c in runs["cosines"]])
+print("Seeds:", json.dumps(seeds))
 print(f"Written: {FIGURES / 'schedule.json'} ({(FIGURES / 'schedule.json').stat().st_size / 1000:.0f} kB)")
