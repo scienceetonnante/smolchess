@@ -2,9 +2,9 @@
 The schedule (post 3). A cosine and WSD, both decaying to zero: does the schedule move the best learning rate, and does
 WSD end at the same loss as the cosine once each has its own learning rate?
 
-- Part 1, at the base length (262,144 games): WSD with seed 0 on 8 learning rates spaced by a factor √2, from 0.0016 to
-  0.0181. The cosine runs are those of the learning rate sweep with seed 0 (the base configuration, whose schedule is
-  the cosine), in experiments/02-learning-rate/results. Every option is measured on seed 0 (post 2): two options on the
+- Part 1, at the base length (262,144 games): WSD with seed 0 on 13 learning rates spaced by a factor √2, from 0.0008 to
+  0.0512, those of the cosine. The cosine runs are those of the learning rate sweep with seed 0 (the base configuration,
+  whose schedule is the cosine), in experiments/02-learning-rate/results. Every option is measured on seed 0 (post 2): two options on the
   same seed differ with a noise of about 0.009.
 - Part 2, five lengths (131,072 to 2,097,152 games, 2^17 to 2^21), one peak learning rate per schedule, the same at
   every length: the middle of its floor in part 1. WSD: one run of 2,097,152 games, saved where the decay of each
@@ -21,7 +21,7 @@ first training games, in the same order.
 
 Run with `uv run experiments/03-schedule/run.py`: about 3 minutes per run of 262,144 games on a Mac (M4 Pro). On Hugging
 Face Jobs, `scripts/hfjobs.sh experiments/03-schedule/run.py l4x1 2h`: about a minute per run of 262,144 games on an
-L4, and about 45 minutes for the whole experiment.
+L4, and about 50 minutes for the whole experiment.
 
 Each run saves results/<schedule>-<games>-lr-<learning rate>.json (followed by -seed-<seed> in part 3): its final loss on the 50,000 validation games, the
 duration of its training (the compilation of the model included), the device, and the values of every step. Its final
@@ -47,8 +47,8 @@ BASE_GAMES = 262_144  # the base length: 2^18 games, so 4,096 steps of 64 games
 LENGTHS = [131_072, 262_144, 524_288, 1_048_576, 2_097_152]  # part 2: 2^17 to 2^21 games
 LONGEST = LENGTHS[-1]
 
-# The grid of learning rates of the series, 1e-4 × 2^(k/2): 0.0016, 0.00226, 0.0032, ..., 0.0128, 0.0181
-WSD_SWEEP = [1e-4 * 2 ** (k / 2) for k in range(8, 16)]
+# The grid of learning rates of the series, 1e-4 × 2^(k/2): 0.0008, 0.00113, 0.0016, ..., 0.0362, 0.0512, as the cosine's
+WSD_SWEEP = [1e-4 * 2 ** (k / 2) for k in range(6, 19)]
 
 # Part 2: the peak learning rate of each schedule, the middle of its floor at 262,144 games
 COSINE_LEARNING_RATE = 0.0064  # the base learning rate, the middle of the floor of seed 0 (02-learning-rate)

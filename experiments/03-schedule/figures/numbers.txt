@@ -17,6 +17,8 @@ Lowest run: 1.4352 at 0.00905; cliff (the lowest learning rate where the run sta
 Level: 1.4655, the mean of the 5 learning rates from 0.00320 to 0.01280, whose middle is 0.00640
 
 wsd at 262,144 games, seed 0
+  0.00080 | 1.5019
+  0.00113 | 1.4900
   0.00160 | 1.4464
   0.00226 | 1.4877
   0.00320 | 1.4640
@@ -25,6 +27,9 @@ wsd at 262,144 games, seed 0
   0.00905 | 1.4676
   0.01280 | 1.4274
   0.01810 | 2.2087 | stalls
+  0.02560 | 2.3204 | stalls
+  0.03620 | 2.4796 | stalls
+  0.05120 | 3.5633 | stalls
 Lowest run: 1.4274 at 0.01280; cliff (the lowest learning rate where the run stalls): 0.0181
 Level: 1.4491, the mean of the 5 learning rates from 0.00320 to 0.01280, whose middle is 0.00640
 
